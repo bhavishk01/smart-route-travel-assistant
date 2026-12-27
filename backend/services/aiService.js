@@ -29,7 +29,7 @@ async function generateFromGemini(places, destination) {
     const prompt = `You are a travel guide assistant. For each of the following tourist places in India, provide a short history, a short description, one practical travel tip, and the best time to visit. Use the provided reference information when available and stay strictly consistent with it. If a place has no verified reference, do NOT invent specific facts such as exact founding years or named artifacts — instead, write general, honestly-hedged content appropriate for a small local attraction of that category, without claiming false certainty. IMPORTANT: Describe each place based only on its own identity and location. Do NOT mention or reference any traveler's destination, trip, or journey in your response — the generated text must remain accurate no matter which trip it is later shown for. In your JSON response, the "name" field must exactly match the "Place name" given above, with no category, parentheses, or extra text added. Places:\n\n${placeBlocks}\n\nRespond ONLY with a valid JSON array, no markdown formatting, no code fences. Each element must have exactly these keys: "name", "history", "description", "travelTips", "bestVisitingTime". Keep each text field to 2-3 sentences.`;
 
     const response = await getClient().models.generateContent({
-        model: 'gemini-3.6-flash',
+        model: 'gemini-3.1-flash-lite',
         contents: prompt,
     });
 

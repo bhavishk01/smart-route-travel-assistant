@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { GoogleLogin, googleLogout } from '@react-oauth/google';
+import TripMap from './TripMap';
 
 const presets = [
   { label: 'Bengaluru to Mysuru', origin: 'Bengaluru', destination: 'Mysuru' },
@@ -68,6 +69,7 @@ function App() {
   const [authForm, setAuthForm] = useState({ name: '', email: '', password: '' });
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [selectedPlaceId, setSelectedPlaceId] = useState(null);
 
   useEffect(() => {
     const savedToken = localStorage.getItem('authToken');
@@ -212,6 +214,12 @@ function App() {
     setLoading(false);
   }
 
+  function showOnMap(placeId) {
+    setSelectedPlaceId(placeId);
+    const mapSection = document.getElementById('trip-map');
+    if (mapSection) mapSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   async function openHistory() {
     setScreen('history');
     setHistoryLoading(true);
@@ -241,7 +249,6 @@ function App() {
         setScreen('results');
       }
     } catch (error) {
-      // silently ignore, screen stays on history list
     }
   }
 
@@ -643,6 +650,18 @@ function App() {
             </div>
           </section>
 
+          <section id="trip-map" className="rounded-xl overflow-hidden shadow-sm bg-surface-container-lowest">
+            <TripMap
+              route={result.route}
+              places={result.recommendedPlaces}
+              stays={result.recommendedStays}
+              dayPlan={result.dayPlan}
+              activeCategory={categoryFilter}
+              selectedPlaceId={selectedPlaceId}
+              onSelectPlace={setSelectedPlaceId}
+            />
+          </section>
+
           <section className="flex flex-col gap-space-sm">
             <h2 className="font-title-lg text-title-lg text-on-surface">Estimated trip cost</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
@@ -696,7 +715,7 @@ function App() {
 
             <div className="flex flex-col gap-space-md">
               {filteredPlaces.map((place) => (
-                <article key={place.placeId} className="p-space-lg bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-md">
+                <article id={`place-${place.placeId}`} key={place.placeId} className="p-space-lg bg-surface-container-lowest rounded-xl shadow-sm flex flex-col gap-space-md">
                   <div className="flex flex-col gap-space-xs">
                     <div className="flex flex-wrap items-center gap-space-xs">
                       <span className="px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-container">{place.category}</span>
@@ -711,7 +730,16 @@ function App() {
                         Adds {place.detourKm} km ({place.detourPercent}%) to your trip
                       </span>
                     </div>
-                    <h3 className="font-title-lg text-title-lg text-on-surface">{place.name}</h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-title-lg text-title-lg text-on-surface">
+                        {result.recommendedPlaces.indexOf(place) + 1}. {place.name}
+                      </h3>
+                      <button type="button" onClick={() => showOnMap(place.placeId)}
+                        className="inline-flex items-center gap-1 text-label-md font-label-md text-secondary hover:text-primary transition-colors shrink-0">
+                        <Icon name="map" className="text-[16px]" />
+                        Show on map
+                      </button>
+                    </div>
                     {place.description && <p className="font-body-md text-body-md text-on-surface-variant">{place.description}</p>}
                     {place.explanation && (
                       <div className="bg-surface-container-low rounded-lg p-space-sm">
